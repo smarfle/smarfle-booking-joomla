@@ -37,7 +37,7 @@ jobs:
         run: |
           set -eu
           c="docker compose -f tests/compose.yml exec -T joomla"
-          id=$($c php cli/joomla.php extension:list --type=module | awk '/Smarfle Booking/ {print $2; exit}' | tr -dc 0-9)
+          id=$($c php cli/joomla.php extension:list --type=module | sed -n 's/.*Smarfle Booking[^0-9]*\([0-9]*\).*/\1/p' | head -1)
           $c php cli/joomla.php extension:remove "$id" --no-interaction
           $c sh -c '! ls -d modules/mod_smarflebooking media/mod_smarflebooking 2>/dev/null'
       - if: always()
