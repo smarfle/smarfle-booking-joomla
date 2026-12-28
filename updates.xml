@@ -11,7 +11,7 @@
 		<downloads>
 			<downloadurl type="full" format="zip">https://github.com/smarfle/smarfle-booking-joomla/releases/download/v1.0.0/mod_smarflebooking_v1.0.0.zip</downloadurl>
 		</downloads>
-		<sha256>23a43d7dbf7b8ef389bb6f1dc993b2ca6b2ae82aed5b14f82ea711778ce12287</sha256>
+		<sha256>009e28687b6561c09d28c0db2674d3ed6cf5e9d449bbe714440036f5e6a914e2</sha256>
 		<tags>
 			<tag>stable</tag>
 		</tags>
