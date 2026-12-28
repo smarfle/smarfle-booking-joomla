@@ -42,4 +42,4 @@ Write to [support@smarfle.com](mailto:support@smarfle.com) or use the [contact p
 
 GNU General Public License version 2 or later. See [LICENSE](LICENSE).
 
-The Joomla! name is used under a limited license from Open Source Matters in the United States and other countries. Smarfle and Rathly LLC are not affiliated with or endorsed by Open Source Matters or the Joomla! Project.
+Joomla!® is a registered trademark of Open Source Matters, Inc. Smarfle and Rathly LLC are not affiliated with or endorsed by Open Source Matters or the Joomla! Project.

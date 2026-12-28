@@ -23,7 +23,7 @@ jobs:
         run: |
           docker compose -f tests/compose.yml up -d --quiet-pull
           for i in $(seq 60); do curl -fsS -o /dev/null http://localhost:8080/ && break; sleep 3; done
-          docker compose -f tests/compose.yml exec -T joomla php cli/joomla.php extension:install --path=/ext/$(ls dist) --no-interaction
+          docker compose -f tests/compose.yml exec -T joomla sh -c 'cp /ext/*.zip /tmp/smarfle.zip && php cli/joomla.php extension:install --path=/tmp/smarfle.zip --no-interaction'
       - run: node tests/e2e.mjs
       - name: Remove it again
         run: |
