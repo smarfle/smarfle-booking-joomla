@@ -10,7 +10,7 @@ const sh = (c) => execSync(`docker compose -f tests/compose.yml ${c}`, { encodin
 const prefix = sh(`exec -T joomla php -r "require 'configuration.php'; echo (new JConfig)->dbprefix;"`);
 const sql = (q) => sh(`exec -T db mysql -N -ujoomla -ptest-only joomla -e "${q.replaceAll("#__", prefix)}"`);
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+let page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 const shot = (name, o = {}) => page.screenshot({ path: `shots/${name}.png`, ...o });
@@ -74,14 +74,15 @@ try {
   await page.waitForFunction(() => { const f = document.querySelector("iframe[data-smarfle-booking]"); return f && f.style.height && f.style.height !== "640px"; }, null, { timeout: 30000 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "the page scrolls sideways on a phone");
   await shot("5-phone", { fullPage: true });
-  await page.setViewportSize({ width: 1280, height: 900 });
   step("fits a phone");
 
-  // From here a stand-in form is used, so no test booking is sent.
-  await page.route("https://www.smarfle.com/embed/book/**", (r) => r.fulfill({ contentType: "text/html", body: `<script>
+  // From here a stand-in form is used, so no test booking is sent. A fresh window, so nothing comes from its cache.
+  page = await (await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } })).newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route(/^https:\/\/www\.smarfle\.com\/embed\/book\//, (r) => r.fulfill({ contentType: "text/html", body: `<script>
     parent.postMessage({ type: "smarfle-embed-height", height: 912.2 }, "*");
     window.book = () => parent.postMessage({ type: "smarfle-embed-booked", status: "scheduled" }, "*");</script>` }));
-  await page.reload();
+  await page.goto(SITE);
   await page.waitForFunction(() => document.querySelector("iframe[data-smarfle-booking]").style.height === "913px");
   await page.evaluate(() => { window.heard = []; document.addEventListener("smarfle:booked", (e) => window.heard.push(e.detail.status)); window.postMessage({ type: "smarfle-embed-height", height: 50 }, "*"); });
   const form = () => page.frames().find((f) => f.url().includes("/embed/book/"));

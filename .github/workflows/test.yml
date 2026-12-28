@@ -25,6 +25,14 @@ jobs:
           for i in $(seq 60); do curl -fsS -o /dev/null http://localhost:8080/ && break; sleep 3; done
           docker compose -f tests/compose.yml exec -T joomla sh -c 'cp /ext/*.zip /tmp/smarfle.zip && php cli/joomla.php extension:install --path=/tmp/smarfle.zip --no-interaction'
       - run: node tests/e2e.mjs
+      - name: Joomla's own checker
+        run: |
+          curl -fsSL -o /tmp/jedchecker.zip https://github.com/joomla-extensions/jedchecker/releases/download/3.4.0/jedchecker-3.4.0.zip
+          c="docker compose -f tests/compose.yml"
+          $c cp /tmp/jedchecker.zip joomla:/tmp/jedchecker.zip
+          $c cp tests/jedchecker.php joomla:/tmp/jedchecker.php
+          $c exec -T joomla php cli/joomla.php extension:install --path=/tmp/jedchecker.zip --no-interaction
+          $c exec -T joomla php /tmp/jedchecker.php /var/www/html /ext/$(ls dist)
       - name: Remove it again
         run: |
           set -eu
