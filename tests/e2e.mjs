@@ -36,12 +36,17 @@ try {
   const eid = sql("select extension_id from #__extensions where element='mod_smarflebooking'");
   await page.goto(`${SITE}/administrator/index.php?option=com_modules&task=module.add&eid=${eid}`);
   await page.waitForSelector("#jform_title");
+  assert.match(await page.locator("h1").first().innerText(), /Smarfle Booking/);
   assert.ok(!/MOD_SMARFLEBOOKING_/.test(await page.locator("body").innerText()), "an untranslated text is shown");
+  // Joomla itself adds one unpublished module when it installs the extension.
+  const count = () => sql("select count(*) from #__modules where module='mod_smarflebooking'");
+  const before = count();
   await page.fill("#jform_title", "Book online");
   await page.fill("#jform_params_booking_link", "https://example.com/not-a-booking-link");
   await page.click(".button-apply");
   await page.waitForTimeout(1500);
-  assert.equal(sql("select count(*) from #__modules where module='mod_smarflebooking'"), "0", "a wrong link was saved");
+  assert.equal(count(), before, "a wrong link was saved");
+  assert.match(await page.locator("body").innerText(), /Paste the booking link from Smarfle/);
   await shot("2-wrong-link");
   step("a wrong link is refused");
 
