@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="module" client="site" method="upgrade">
+	<name>Smarfle Booking</name>
+	<author>Rathly LLC</author>
+	<creationDate>2026-12</creationDate>
+	<copyright>(C) 2026 Rathly LLC</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<authorEmail>support@smarfle.com</authorEmail>
+	<authorUrl>https://www.smarfle.com</authorUrl>
+	<version>1.0.0</version>
+	<description>MOD_SMARFLEBOOKING_XML_DESCRIPTION</description>
+	<namespace path="src">Smarfle\Module\Smarflebooking</namespace>
+	<files>
+		<folder module="mod_smarflebooking">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<folder>language</folder>
+		<filename>LICENSE.txt</filename>
+	</files>
+	<media destination="mod_smarflebooking" folder="media">
+		<folder>js</folder>
+		<filename>joomla.asset.json</filename>
+	</media>
+	<updateservers>
+		<server type="extension" priority="1" name="Smarfle Booking">https://raw.githubusercontent.com/smarfle/smarfle-booking-joomla/main/updates.xml</server>
+	</updateservers>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field
+					name="booking_link"
+					type="text"
+					label="MOD_SMARFLEBOOKING_LINK_LABEL"
+					description="MOD_SMARFLEBOOKING_LINK_DESC"
+					hint="https://www.smarfle.com/p/your-business/book"
+					required="true"
+					filter="string"
+					pattern="\s*(https?:\/\/)?(www\.)?smarfle\.com\/(p|w|embed\/book)\/[A-Za-z0-9\-]+([\/?#].*)?\s*"
+					validationtext="MOD_SMARFLEBOOKING_LINK_ERROR"
+				/>
+
+				<field
+					name="thank_you"
+					type="menuitem"
+					label="MOD_SMARFLEBOOKING_THANKS_LABEL"
+					description="MOD_SMARFLEBOOKING_THANKS_DESC"
+					disable="separator,alias,heading,url"
+					filter="integer"
+					default=""
+					>
+					<option value="">MOD_SMARFLEBOOKING_THANKS_NONE</option>
+				</field>
+			</fieldset>
+			<fieldset name="advanced">
+				<field
+					name="layout"
+					type="modulelayout"
+					label="JFIELD_ALT_LAYOUT_LABEL"
+					class="form-select"
+					validate="moduleLayout"
+				/>
+
+				<field
+					name="moduleclass_sfx"
+					type="textarea"
+					label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL"
+					rows="3"
+					validate="CssIdentifier"
+				/>
+
+				<field
+					name="cache"
+					type="list"
+					label="COM_MODULES_FIELD_CACHING_LABEL"
+					default="1"
+					filter="integer"
+					validate="options"
+					>
+					<option value="1">JGLOBAL_USE_GLOBAL</option>
+					<option value="0">COM_MODULES_FIELD_VALUE_NOCACHING</option>
+				</field>
+
+				<field
+					name="cache_time"
+					type="number"
+					label="COM_MODULES_FIELD_CACHE_TIME_LABEL"
+					default="900"
+					filter="integer"
+				/>
+
+				<field
+					name="cachemode"
+					type="hidden"
+					default="static"
+					>
+					<option value="static"></option>
+				</field>
+			</fieldset>
+		</fields>
+	</config>
+</extension>

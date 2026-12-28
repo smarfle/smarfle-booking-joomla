@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "mod_smarflebooking",
+  "version": "1.0.0",
+  "description": "Smarfle Booking",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "mod_smarflebooking.booking",
+      "type": "script",
+      "uri": "mod_smarflebooking/booking.js",
+      "attributes": { "defer": true }
+    }
+  ]
+}

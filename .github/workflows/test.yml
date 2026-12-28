@@ -1,0 +1,41 @@
+# Installs the extension in fresh Joomla sites, sets it up and checks the public page.
+name: Test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  joomla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        joomla: ["6.2", "5.4"]
+    env:
+      JOOMLA: ${{ matrix.joomla }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: php tests/helper.php && ./build.sh
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Start Joomla ${{ matrix.joomla }}
+        run: |
+          docker compose -f tests/compose.yml up -d --quiet-pull
+          for i in $(seq 60); do curl -fsS -o /dev/null http://localhost:8080/ && break; sleep 3; done
+          docker compose -f tests/compose.yml exec -T joomla php cli/joomla.php extension:install --path=/ext/$(ls dist) --no-interaction
+      - run: node tests/e2e.mjs
+      - name: Remove it again
+        run: |
+          set -eu
+          c="docker compose -f tests/compose.yml exec -T joomla"
+          id=$($c php cli/joomla.php extension:list --type=module | awk '/Smarfle Booking/ {print $2; exit}' | tr -dc 0-9)
+          $c php cli/joomla.php extension:remove "$id" --no-interaction
+          $c sh -c '! ls -d modules/mod_smarflebooking media/mod_smarflebooking 2>/dev/null'
+      - if: always()
+        run: docker compose -f tests/compose.yml logs --tail 40 joomla
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots-${{ matrix.joomla }}
+          path: shots

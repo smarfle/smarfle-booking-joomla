@@ -1,0 +1,20 @@
+services:
+  db:
+    image: mysql:8.4
+    environment: { MYSQL_DATABASE: joomla, MYSQL_USER: joomla, MYSQL_PASSWORD: test-only, MYSQL_ROOT_PASSWORD: test-only }
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ptest-only"], interval: 3s, retries: 40 }
+  joomla:
+    image: joomla:${JOOMLA}
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["8080:80"]
+    volumes: ["../dist:/ext:ro"]
+    environment:
+      JOOMLA_DB_HOST: db
+      JOOMLA_DB_USER: joomla
+      JOOMLA_DB_PASSWORD: test-only
+      JOOMLA_DB_NAME: joomla
+      JOOMLA_SITE_NAME: Sunny Pest Control
+      JOOMLA_ADMIN_USER: Test Owner
+      JOOMLA_ADMIN_USERNAME: owner
+      JOOMLA_ADMIN_PASSWORD: test-only-password
+      JOOMLA_ADMIN_EMAIL: owner@example.com
