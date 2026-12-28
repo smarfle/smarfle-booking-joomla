@@ -17,11 +17,12 @@ const shot = (name, o = {}) => page.screenshot({ path: `shots/${name}.png`, ...o
 const step = (t) => console.log("ok:", t);
 
 try {
+  sql("update #__extensions set enabled=0 where element in ('guidedtours','stats')"); // their pop-ups cover the page
   await page.goto(`${SITE}/administrator/`);
   await page.fill('input[name="username"]', "owner");
   await page.fill('input[name="passwd"]', "test-only-password");
-  await page.click('button[type="submit"], #btn-login-submit');
-  await page.waitForSelector("#sidebar-wrapper, .sidebar-wrapper");
+  await page.click("#btn-login-submit");
+  await page.waitForSelector("body.com_cpanel");
   step("signed in to Joomla");
 
   await page.goto(`${SITE}/administrator/index.php?option=com_modules&view=select&client_id=0`);
